@@ -1,176 +1,138 @@
-# Discord Event Planner Bot
+# Discord Event Planner
 
-Discord 서버에서 이벤트를 생성하고, 자동으로 비공개 소통 채널을 관리하는 봇입니다.
+Discord 서버에서 이벤트를 만들고, 공지 임베드로 모집하며, 참가자가 일정 인원 이상이면 **프라이빗 텍스트 채널**을 자동 생성하는 봇입니다. 데이터는 **Supabase(PostgreSQL)** 에 저장합니다.
 
-## 주요 기능
+## 요구 사항
 
-- 🎉 **이벤트 생성**: `/event` 명령어로 Modal 입력
-- 👥 **자동 매칭**: 참가자 2명 이상 시 비공개 채널 자동 생성
-- 🔐 **동적 권한 관리**: Join/Leave에 따라 채널 접근 권한 실시간 조정
-- 🗑️ **자동 정리**: 이벤트 종료 2시간 후 채널 삭제
-- 🌍 **멀티 서버**: 단일 봇으로 여러 서버 관리 가능
-- 🛡️ **보안**: SERVICE_ROLE_KEY 사용, 민감정보 마스킹
+- Node.js (프로젝트는 TypeScript 5.x 기준)
+- Discord 봇 토큰·애플리케이션 ID
+- Supabase 프로젝트(URL, Service Role 키)
 
-## 기술 스택
+## 빠른 시작
 
-- **Runtime**: Node.js v18+
-- **언어**: TypeScript 5.0+
-- **Discord**: discord.js v14
-- **Database**: Supabase (PostgreSQL)
-- **스케줄러**: node-cron v3.0+
-- **패키지 매니저**: pnpm
-
-## 시작하기
-
-### 1. 환경 설정
+### 1. 의존성 설치
 
 ```bash
-# .env 파일 생성
-cp .env.example .env
-
-# 필수 환경 변수 설정
-DISCORD_TOKEN=your_bot_token
-DISCORD_CLIENT_ID=your_client_id
-SUPABASE_URL=your_url
-SUPABASE_SERVICE_ROLE_KEY=your_key
+pnpm install
+# 또는 npm install / yarn
 ```
 
-자세한 가이드는 [SETUP.md](./SETUP.md)를 참고하세요.
+### 2. 환경 변수
 
-### 2. Supabase 연결
+`.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
 
-```bash
-# Supabase에서 마이그레이션 SQL 실행
-# 자세한 가이드는 SUPABASE_SETUP.md 참고
-```
+| 변수 | 설명 |
+|------|------|
+| `DISCORD_TOKEN` | 봇 토큰 |
+| `DISCORD_CLIENT_ID` | 애플리케이션(클라이언트) ID — 슬래시 커맨드 등록에 사용 |
+| `SUPABASE_URL` | Supabase 프로젝트 URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role 키(서버 전용, 외부 유출 금지) |
 
-### 3. 슬래시 명령어 등록
+서버별 **공지 채널**·**프라이빗 카테고리** ID는 환경 변수가 아니라 DB의 `guild_config` 테이블에 저장됩니다.
+
+### 3. 데이터베이스
+
+Supabase에 `events`, `participants`, `guild_config` 테이블이 필요합니다. 스키마·RLS·트리거 등은 **[SUPABASE_SETUP.md](./SUPABASE_SETUP.md)** 를 따릅니다.
+
+### 4. 슬래시 커맨드 등록
+
+코드·환경을 반영한 뒤 **한 번**(또는 커맨드 정의가 바뀔 때마다) 실행합니다.
 
 ```bash
 pnpm run register-commands
 ```
 
-### 4. 봇 실행
+글로벌 커맨드이므로 Discord에 반영까지 수 분 걸릴 수 있습니다.
+
+### 5. 실행
+
+개발(파일 변경 시 재시작):
 
 ```bash
-# 개발 모드
 pnpm run dev
+```
 
-# 프로덕션 빌드
+빌드 후 운영:
+
+```bash
 pnpm run build
 pnpm start
 ```
 
-## 프로젝트 구조
+## Discord 설정
 
-```
-src/
-├── types/              # 타입 정의
-├── services/           # 비즈니스 로직
-├── handlers/           # 이벤트 핸들러
-├── commands/           # 슬래시 명령어
-├── utils/              # 유틸리티
-├── config/             # 설정
-└── index.ts            # 엔트리포인트
+### 인텐트
 
-migrations/             # DB 마이그레이션
-```
+봇이 사용하는 인텐트는 다음과 같습니다(`src/index.ts`).
 
-## 명령어
+- `Guilds`
+- `GuildMessages`
+- `GuildMembers`
 
-### 사용자 명령어
-- `/event`: 새 이벤트 생성
+Developer Portal에서 위 인텐트를 켜 두어야 합니다.
 
-### 버튼
-- **참가하기**: 이벤트에 참가
-- **참가 취소**: 이벤트 참가 취소
+### 권한(권장)
 
-## 데이터베이스 스키마
+이벤트 공지 전송, 임베드·버튼, 카테고리 하위에 비공개 채널 생성·권한 덮어쓰기 등을 위해 다음이 필요합니다.
 
-### events
-```
-id (UUID, PK)
-creator_id (TEXT)
-guild_id (TEXT)
-title, description (TEXT)
-event_date (TIMESTAMPTZ)
-max_participants (INT)
-status (RECRUITING | MATCHED | COMPLETED)
-announcement_msg_id, private_channel_id (TEXT)
-creator_left_at, deleted_at (TIMESTAMPTZ)
-created_at (TIMESTAMPTZ)
-```
+- 채널 보기·메시지 보내기·임베드 링크·메시지 기록 읽기(공지 채널)
+- 채널 관리 또는 적절한 관리 권한(프라이빗 채널 생성)
+- 슬래시 커맨드 사용
 
-### participants
-```
-id (UUID, PK)
-event_id (UUID, FK)
-user_id (TEXT)
-joined_at (TIMESTAMPTZ)
-UNIQUE(event_id, user_id)
-```
+실제로는 **관리자** 권한을 주는 경우가 많지만, 최소 권한만 쓰려면 서버 정책에 맞게 조정하면 됩니다.
 
-### guild_config
-```
-guild_id (TEXT, PK)
-announcement_channel_id (TEXT)
-private_channel_category_id (TEXT)
-created_at, updated_at (TIMESTAMPTZ)
-```
+## 기능 개요
 
-## 아키텍처
+### 서버 최초 설정 (`/setup`)
 
-### Phase 별 구현
+- **서버 관리자**만 사용 가능합니다.
+- **공지사항 채널**(텍스트)과 **프라이빗 채널이 만들어질 카테고리**를 지정합니다.
+- **서버당 최초 1회만** 핸들러에서 허용합니다. 이미 설정이 있으면 “관리자에게 문의” 안내만 합니다. (코드상 `updateGuildConfig`는 있으나 `/setup` 재실행으로는 갱신하지 않음.)
 
-- ✅ Phase 1: 프로젝트 초기 설정
-- ✅ Phase 2: `/event` 명령어 및 Modal
-- ✅ Phase 3: 홍보 메시지 및 버튼 인터랙션
-- ✅ Phase 4: 자동 매칭 및 채널 생성
-- ✅ Phase 5: 동적 권한 관리
-- ✅ Phase 6: 생성자 Leave 처리
-- ✅ Phase 7: 자동 정리 (Cleanup)
-- ✅ Phase 8: 에러 핸들링 및 로깅
+봇이 서버에 새로 들어오면 오너 DM·첫 텍스트 채널 등으로 `/setup` 안내를 시도합니다.
 
-## 보안
+### 이벤트 생성 (`/event`)
 
-- 📝 로컬: 환경 변수 관리
-- 🗄️ 런타임: DB에서 서버별 설정 조회
-- 🔒 SERVICE_ROLE_KEY: 관리자 권한 (서버사이드)
-- 🛡️ 민감정보 마스킹: 로그에서 자동 마스킹
-- 🔄 정기 토큰 로테이션 권장
+모달에서 다음을 입력합니다.
 
-## 배포
+- 제목, 설명(선택)
+- 날짜 `YYYY-MM-DD`, 시간 `HH:mm` (**KST, Asia/Seoul**)
+- 최대 인원(숫자, **2 이상**)
 
-- 단일 봇 인스턴스로 여러 서버 지원
-- 환경 변수: 배포 플랫폼에서 설정
-- DB: Supabase 클라우드 (자동 확장)
+생성자는 자동으로 참가자로 등록됩니다. 설정된 공지 채널에 임베드와 **참가하기 / 참가 취소** 버튼이 올라갑니다.
 
-## 문제 해결
+### 참가·매칭·프라이빗 채널
 
-- [SETUP.md](./SETUP.md) - 초기 설정 문제
-- [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) - Supabase 연결 문제
+- 참가자가 **2명 이상**이 되면, 설정된 카테고리 아래에 비공개 텍스트 채널을 만들고 참가자에게 보기·채팅 권한을 부여합니다.
+- 이후 추가 참가자는 기존 프라이빗 채널에 권한만 부여합니다.
+- **최대 인원**에 도달하면 상태를 `MATCHED`로 갱신합니다.
+
+### 참가 취소·생성자 이탈
+
+- 나가면 임베드가 갱신되고, 프라이빗 채널이 있으면 해당 유저 권한을 제거합니다.
+- **생성자가 참가 취소**하면 `creator_left_at`이 기록되고, **1시간 내 재참가하지 않으면** 이벤트가 취소 처리됩니다.
+- 참가자가 **0명**이 되고 프라이빗 채널이 있으면 채널을 삭제합니다.
+
+### 정리 스케줄러
+
+`node-cron`으로 **매 1분**마다 동작합니다. **이벤트 시각이 현재보다 2시간 이전**이고, 아직 완료 처리되지 않은 이벤트에 대해 프라이빗 채널 삭제·DB에 `COMPLETED`·`deleted_at` 반영을 수행합니다.
+
+## 프로젝트 구조(요약)
+
+| 경로 | 역할 |
+|------|------|
+| `src/index.ts` | 클라이언트, 이벤트 라우팅 |
+| `src/commands/` | 슬래시 커맨드 정의(`event`, `setup`) |
+| `src/handlers/` | 커맨드·모달·버튼·길드 입장 처리 |
+| `src/services/` | 이벤트·참가자·길드 설정·채널·정리 스케줄 |
+| `src/utils/` | 임베드, 날짜(KST), 로거 |
+| `scripts/register-commands.ts` | REST로 글로벌 커맨드 등록 |
+
+## 관련 문서
+
+- [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) — DB 스키마·RLS·연동
+- [SETUP.md](./SETUP.md) — (있는 경우) 추가 설정 메모
 
 ## 라이선스
 
-MIT
-
-## 개발 가이드
-
-### 빌드
-```bash
-pnpm run build
-```
-
-### 개발 서버
-```bash
-pnpm run dev
-```
-
-### 명령어 등록
-```bash
-pnpm run register-commands
-```
-
-## 기여
-
-버그 리포트나 기능 요청은 이슈를 통해 제출해주세요.
+`package.json`의 `license` 필드를 참고하세요.
