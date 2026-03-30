@@ -1,8 +1,8 @@
 import cron from 'node-cron';
 import { Client } from 'discord.js';
-import { supabase } from '@/config/supabase';
-import { deletePrivateChannel } from '@/services/channelService';
-import { logger } from '@/utils/logger';
+import { supabase } from '../config/supabase';
+import { deletePrivateChannel } from './channelService';
+import { logger } from '../utils/logger';
 
 export function startCleanupScheduler(client: Client): void {
   // 매 1분마다 체크

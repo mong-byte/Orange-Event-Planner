@@ -1,6 +1,6 @@
 import { ChatInputCommandInteraction, ChannelType, PermissionFlagsBits } from 'discord.js';
-import { createGuildConfig, getGuildConfig } from '@/services/guildConfigService';
-import { logger } from '@/utils/logger';
+import { createGuildConfig, getGuildConfig } from '../services/guildConfigService';
+import { logger } from '../utils/logger';
 
 export async function handleSetupCommand(interaction: ChatInputCommandInteraction) {
   try {

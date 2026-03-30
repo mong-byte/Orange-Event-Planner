@@ -4,7 +4,7 @@ import {
   TextInputStyle,
   LabelBuilder,
 } from 'discord.js';
-import { logger } from '@/utils/logger';
+import { logger } from '../utils/logger';
 
 export async function handleEventCommand(
   interaction: ChatInputCommandInteraction

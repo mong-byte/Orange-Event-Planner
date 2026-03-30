@@ -6,11 +6,11 @@ import {
   ButtonStyle,
   TextChannel,
 } from 'discord.js';
-import { formatKST } from '@/utils/dateParser';
-import { getParticipants } from '@/services/participantService';
-import { getGuildConfig } from '@/services/guildConfigService';
-import { Event } from '@/types/event';
-import { logger } from '@/utils/logger';
+import { formatKST } from './dateParser';
+import { getParticipants } from '../services/participantService';
+import { getGuildConfig } from '../services/guildConfigService';
+import { Event } from '../types/event';
+import { logger } from './logger';
 
 export async function sendAnnouncementEmbed(
   client: Client,

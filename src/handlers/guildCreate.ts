@@ -6,8 +6,8 @@ import {
   ButtonStyle,
   ChannelType,
 } from 'discord.js';
-import { getGuildConfig } from '@/services/guildConfigService';
-import { logger } from '@/utils/logger';
+import { getGuildConfig } from '../services/guildConfigService';
+import { logger } from '../utils/logger';
 
 export async function handleGuildCreate(guild: Guild) {
   try {

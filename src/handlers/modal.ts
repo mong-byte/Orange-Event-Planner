@@ -1,10 +1,10 @@
 import { ModalSubmitInteraction } from 'discord.js';
-import { parseEventDate } from '@/utils/dateParser';
-import { createEvent } from '@/services/eventService';
-import { addParticipant } from '@/services/participantService';
-import { sendAnnouncementEmbed } from '@/utils/embedBuilder';
-import { updateEventMessageId } from '@/services/eventService';
-import { logger } from '@/utils/logger';
+import { parseEventDate } from '../utils/dateParser';
+import { createEvent } from '../services/eventService';
+import { addParticipant } from '../services/participantService';
+import { sendAnnouncementEmbed } from '../utils/embedBuilder';
+import { updateEventMessageId } from '../services/eventService';
+import { logger } from '../utils/logger';
 
 export async function handleEventModalSubmit(
   interaction: ModalSubmitInteraction

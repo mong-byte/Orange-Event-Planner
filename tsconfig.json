@@ -10,16 +10,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "ignoreDeprecations": "6.0",
-    "baseUrl": "./src",
-    "paths": {
-      "@/types/*": ["types/*"],
-      "@/services/*": ["services/*"],
-      "@/handlers/*": ["handlers/*"],
-      "@/commands/*": ["commands/*"],
-      "@/utils/*": ["utils/*"],
-      "@/config/*": ["config/*"]
-    }
+    "ignoreDeprecations": "6.0"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules"]

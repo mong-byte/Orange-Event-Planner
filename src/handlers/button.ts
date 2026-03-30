@@ -1,19 +1,19 @@
 import { ButtonInteraction } from 'discord.js';
-import { getEvent, handleCreatorLeave, clearCreatorLeaveTimer } from '@/services/eventService';
+import { getEvent, handleCreatorLeave, clearCreatorLeaveTimer } from '../services/eventService';
 import {
   addParticipant,
   removeParticipant,
   getParticipants,
   isParticipant,
-} from '@/services/participantService';
-import { updateAnnouncementEmbed } from '@/utils/embedBuilder';
+} from '../services/participantService';
+import { updateAnnouncementEmbed } from '../utils/embedBuilder';
 import {
   handleMatching,
   grantChannelAccess,
   revokeChannelAccess,
   deletePrivateChannel,
-} from '@/services/channelService';
-import { logger } from '@/utils/logger';
+} from '../services/channelService';
+import { logger } from '../utils/logger';
 
 export async function handleEventButton(
   interaction: ButtonInteraction

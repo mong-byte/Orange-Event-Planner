@@ -1,5 +1,5 @@
-import { supabase } from '@/config/supabase';
-import { Participant } from '@/types/participant';
+import { supabase } from '../config/supabase';
+import { Participant } from '../types/participant';
 
 export async function addParticipant(
   eventId: string,

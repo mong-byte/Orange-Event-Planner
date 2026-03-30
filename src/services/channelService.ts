@@ -6,12 +6,12 @@ import {
   EmbedBuilder,
   Guild,
 } from 'discord.js';
-import { updateEventChannelId, updateEventStatus } from '@/services/eventService';
-import { getGuildConfig } from '@/services/guildConfigService';
-import { formatKST } from '@/utils/dateParser';
-import { Participant } from '@/types/participant';
-import { Event } from '@/types/event';
-import { logger } from '@/utils/logger';
+import { updateEventChannelId, updateEventStatus } from './eventService';
+import { getGuildConfig } from './guildConfigService';
+import { formatKST } from '../utils/dateParser';
+import { Participant } from '../types/participant';
+import { Event } from '../types/event';
+import { logger } from '../utils/logger';
 
 export async function handleMatching(
   client: Client,

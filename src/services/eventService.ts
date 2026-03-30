@@ -1,5 +1,5 @@
-import { supabase } from '@/config/supabase';
-import { CreateEventInput, Event } from '@/types/event';
+import { supabase } from '../config/supabase';
+import { CreateEventInput, Event } from '../types/event';
 
 const creatorLeaveTimers = new Map<string, NodeJS.Timeout>();
 
