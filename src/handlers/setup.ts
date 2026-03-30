@@ -48,10 +48,10 @@ export async function handleSetupCommand(interaction: ChatInputCommandInteractio
 
     let result;
     if (existingConfig) {
-      // 기존 설정 업데이트는 guildConfigService의 updateGuildConfig 사용
-      // (아직 핸들러에서는 생성만 하도록)
       await interaction.reply({
-        content: '⚠️ 이 서버는 이미 설정되어 있습니다. 설정을 변경하려면 관리자에게 문의하세요.',
+        content:
+          '⚠️ 이 서버는 이미 설정되어 있습니다.\n' +
+          '설정을 바꾸려면 `/settings` 명령으로 공지 채널·프라이빗 카테고리를 다시 지정해주세요.',
         ephemeral: true,
       });
       return;

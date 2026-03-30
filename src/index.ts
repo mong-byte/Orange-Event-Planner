@@ -5,6 +5,7 @@ import { handleEventCommand } from './handlers/command';
 import { handleEventModalSubmit } from './handlers/modal';
 import { handleEventButton } from './handlers/button';
 import { handleSetupCommand } from './handlers/setup';
+import { handleSettingsCommand } from './handlers/settings';
 import { handleGuildCreate } from './handlers/guildCreate';
 import { startCleanupScheduler } from './services/cleanupService';
 import { logger } from './utils/logger';
@@ -57,6 +58,8 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
         await handleEventCommand(interaction);
       } else if (interaction.commandName === 'setup') {
         await handleSetupCommand(interaction);
+      } else if (interaction.commandName === 'settings') {
+        await handleSettingsCommand(interaction);
       }
     } else if (interaction.isModalSubmit()) {
       if (interaction.customId === 'event_create_modal') {
